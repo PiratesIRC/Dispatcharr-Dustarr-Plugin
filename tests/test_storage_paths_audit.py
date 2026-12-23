@@ -1,9 +1,9 @@
 """Every /data path literal in the shipped modules is one the storage design accounts for.
 
 plugin.py holds its /data literals only as the module-level constants that data_paths.bind moves:
-the legacy state paths, the usage reporter's folder and the report fallback folder. The vendored
-clients keep their own defaults, which the plugin overrides by passing data_dir (usage_client)
-or never uses (notify_client). A literal anywhere else is a path the data-dir move does not cover.
+the legacy state paths and the report fallback folder. The vendored clients keep their own defaults,
+which the plugin never uses (notify_client). A literal anywhere else is a path the data-dir move does
+not cover.
 """
 import ast
 import pathlib
@@ -12,7 +12,6 @@ PKG_DIR = pathlib.Path(__file__).resolve().parent.parent / "dustarr"
 
 # The vendored clients are not edited; the plugin never uses their defaults for its own state.
 VENDORED_ALLOWED = {
-    "usage_client.py": {"/data/plugin_stats"},
     "notify_client.py": {"/data/newsflasharr"},
 }
 # The storage modules name legacy paths in docstrings; plugin_storage.py guards real data.
@@ -24,7 +23,7 @@ PLUGIN_LITERALS = {
     # so it is allowed to stay at this path in every mode and is never moved by bind.
     "/data/dustarr/report_count.json",
     "/data/dustarr/notify_state.json",
-    "/data/dustarr/reports", "/data/plugin_stats",
+    "/data/dustarr/reports",
 }
 
 
@@ -41,7 +40,7 @@ def test_plugin_py_keeps_data_literals_only_in_the_constant_block():
     path = PKG_DIR / "plugin.py"
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     constant_names = {"DATA_DIR", "USAGE_FILE_PATH", "SCHEDULED_RUN_PATH", "REPORT_COUNT_PATH",
-                      "NOTIFY_STATE_PATH", "USAGE_DATA_DIR", "REPORT_FALLBACK_DIR"}
+                      "NOTIFY_STATE_PATH", "REPORT_FALLBACK_DIR"}
     allowed_nodes = set()
     for node in tree.body:
         if isinstance(node, ast.Assign) and any(getattr(t, "id", "") in constant_names

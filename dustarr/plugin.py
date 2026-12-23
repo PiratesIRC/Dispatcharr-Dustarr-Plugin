@@ -24,7 +24,6 @@ from celery import shared_task
 try:
     from . import collector as collector_mod
     from . import data_paths, form_fields, gates, gateway, notify_report, redaction, reports, sessionizer, storage
-    from .usage_client import UsageReporter, json_field, load_plugin_settings, with_usage_field
 except ImportError:                     # standalone (non-package) import path
     import collector as collector_mod
     import data_paths
@@ -36,7 +35,6 @@ except ImportError:                     # standalone (non-package) import path
     import reports
     import sessionizer
     import storage
-    from usage_client import UsageReporter, json_field, load_plugin_settings, with_usage_field
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -53,8 +51,6 @@ SCHEDULED_RUN_PATH = "/data/dustarr/scheduled_run.json"
 # /data/<source>/report_count.json, so this path is a cross-plugin contract in every mode.
 REPORT_COUNT_PATH = "/data/dustarr/report_count.json"
 NOTIFY_STATE_PATH = "/data/dustarr/notify_state.json"
-# The usage reporter's folder: the install id, the send record and the lock.
-USAGE_DATA_DIR = "/data/plugin_stats"
 # Both outputs go to the SAME directory, under Dispatcharr's existing /config
 # bind mount, so they land in a real folder on the host that the operator can
 # open directly. The HTML report used to live in /data/logos/dustarr, which
@@ -100,17 +96,6 @@ STORAGE_MIGRATION = None
 data_paths.bind(_MODULE_CFG, __file__, _LOGGER)
 
 
-def _apply_usage_storage(usage, migration):
-    """Stop this process's usage reporting when the old install id could not be carried over.
-
-    A fresh id minted here would count one install twice, and the settings argument cannot stop
-    that, so the reporter's report method is replaced for this process only. The next process
-    retries the carry-over.
-    """
-    if migration is not None and migration.install_id_blocked:
-        usage.report = lambda *args, **kwargs: None
-
-
 def _rollout_path(name):
     """The old /data path of constant name during the rollout, else None. See data_paths.legacy_for."""
     return data_paths.legacy_for(_MODULE_CFG, name)
@@ -128,21 +113,6 @@ def _adopt_rollout_file(path, name):
     except OSError:
         _LOGGER.warning("dustarr could not adopt the old copy of %s", name)
 
-
-# Reports the Reports Built total and a random install id to the plugin-stats Worker, so
-# the README badges count each install that keeps the setting ticked and runs (README,
-# "Anonymous usage counts"). report() never raises; only the network send runs on a
-# background thread. The total is read at send time from the counter file. Built after
-# data_paths.bind, so the reporter's folder is the bound one.
-USAGE = UsageReporter(
-    plugin="dustarr",
-    counter="reports_built",
-    label="Reports Built",
-    total_fn=lambda: json_field(_report_count_path(), "reports_built"),
-    settings_fn=lambda: load_plugin_settings("dustarr"),
-    data_dir=USAGE_DATA_DIR,
-)
-_apply_usage_storage(USAGE, STORAGE_MIGRATION)
 
 THREAD_NAME = "dustarr-collector"
 TASK_NAME = "dustarr_build_report"
@@ -303,10 +273,6 @@ FIELDS = [
                     "are considered. This is on top of the existing cap that "
                     "keeps the newest few of each kind regardless of age."},
 ]
-FIELDS = with_usage_field(FIELDS + [
-    {"id": "_section_usage", "type": "info", "label": "Anonymous usage counts",
-     "description": "The setting below sends this plugin's Reports Built total and a random id to the plugin author's counter so the public badges can count installs. No names, channels, streams, providers or settings are sent. Untick it to stop; the user guide section Anonymous usage counts has the details."},
-], USAGE)
 
 ISSUES_URL = "https://github.com/PiratesIRC/Dispatcharr-Dustarr-Plugin/issues"
 
@@ -903,18 +869,9 @@ def bump_report_count():
         with open(tmp, "w", encoding="utf-8") as fh:
             json.dump({"reports_built": current + 1}, fh)
         os.replace(tmp, _report_count_path())
-        _report_usage(None, _LOGGER, force=True)
         return current + 1
     except Exception:
         return current
-
-
-def _report_usage(settings=None, logger=None, force=False):
-    """Give the usage client its chance to send. Never raises."""
-    try:
-        USAGE.report(settings, logger or _LOGGER, force=force)
-    except Exception:
-        pass
 
 
 NOTIFY_SOURCE = "dustarr"
@@ -1213,11 +1170,7 @@ class Plugin:
             data_paths.check_context(STORAGE_LAYOUT, context, _LOGGER)
         except Exception:
             pass  # a diagnostic warning must never fail the action
-        try:
-            return self._run_action(action, params, context)
-        finally:
-            if action in ("build_report", "show_summary", "validate_settings", "report_issue"):
-                _report_usage((context or {}).get("settings"), _LOGGER)
+        return self._run_action(action, params, context)
 
     def _run_action(self, action, params=None, context=None):
         settings = _legacy((context or {}).get("settings") or {})

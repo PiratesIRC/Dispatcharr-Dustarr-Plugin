@@ -64,7 +64,7 @@ ABOUT_SUFFIX = "_about"
 HELP_SUFFIX = "_help_"
 
 # Groups a typical user rarely opens start closed.
-COLLAPSED_SECTIONS = frozenset(("_section_collection", "_section_usage"))
+COLLAPSED_SECTIONS = frozenset(("_section_collection",))
 
 # Dispatcharr draws help text as one plain paragraph. In the 0.34 form a long
 # help text is cut to a short form and the rest follows as titled info fields

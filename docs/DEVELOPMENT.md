@@ -106,7 +106,7 @@ does the same work without touching that timestamp.
 
 ## Publishing
 
-**The Reports Built badge on the README** reads the plugin-stats Worker. The gist pipeline (`scripts/update_reports_built_badge.*`, `scripts/.reports_built_badge_gist` and the scheduled task `Dustarr badge refresh`) was retired 2026-10-10 on operator approval.
+**The README shows the Hub Downloads badge**, which reads the Dispatcharr registry manifest. The earlier Reports Built badges were removed with the usage reporting. The gist pipeline (`scripts/update_reports_built_badge.*`, `scripts/.reports_built_badge_gist` and the scheduled task `Dustarr badge refresh`) was retired 2026-10-10 on operator approval.
 
 Run the workspace publish audit before any push. A second, narrower scan runs
 automatically in CI on every push to `master`, as the `publish-audit` job in

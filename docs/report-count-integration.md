@@ -22,7 +22,7 @@ successfully published.
 
 That is the whole contract. One key, one non-negative integer.
 
-**The first consumer was retired.** `scripts/update_reports_built_badge.py` read the file from outside the container and published the total as the **Reports Built** badge through a Gist. It was retired 2026-10-10; the README badge now reads the plugin-stats Worker. Its rule still stands: read the one key, treat anything it cannot trust as 0, and send nothing but the integer onward.
+**The first consumer was retired.** `scripts/update_reports_built_badge.py` read the file from outside the container and published the total as the **Reports Built** badge through a Gist. It was retired 2026-10-10, and the badge that replaced it was removed with the usage reporting. Its rule still stands: read the one key, treat anything it cannot trust as 0, and send nothing but the integer onward.
 
 **What the number counts:** reports whose HTML file was confirmed written to
 disk. It increments once per successful build, whether an operator pressed the

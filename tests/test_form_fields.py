@@ -58,7 +58,7 @@ def test_every_flat_id_is_in_the_034_form_or_mapped_to_a_new_id(plugin):
 def test_every_section_header_becomes_a_section_with_its_text_kept(plugin):
     form = _by_id(_form(plugin))
     headers = [f for f in plugin.FIELDS if ff.is_section_header(f)]
-    assert len(headers) == 6
+    assert len(headers) == 5
     for header in headers:
         marker = form[header["id"]]
         assert marker["type"] == "section"
@@ -81,7 +81,7 @@ def test_collapsed_sections(plugin):
     form = _by_id(_form(plugin))
     collapsed = {f["id"] for f in form.values()
                  if f["type"] == "section" and f["collapsed"]}
-    assert collapsed == {"_section_collection", "_section_usage"}
+    assert collapsed == {"_section_collection"}
 
 
 def test_exclude_groups_becomes_a_pick_list_under_a_new_id(plugin):
@@ -269,7 +269,6 @@ def test_run_reads_the_keyword_value(plugin, monkeypatch):
     monkeypatch.setattr(plugin.Plugin, "_validate", lambda self, s: s)
     monkeypatch.setattr(plugin, "ensure_collector", lambda *_a, **_k: None)
     monkeypatch.setattr(plugin, "sync_schedule", lambda *_a, **_k: None)
-    monkeypatch.setattr(plugin, "_report_usage", lambda *_a, **_k: None)
     seen = plugin.Plugin.__new__(plugin.Plugin).run(
         "validate_settings", context={"settings": {ff.KEYWORD_ID: ["PPV"]}})
     rule = _name_re(seen)
@@ -321,7 +320,6 @@ def test_run_reads_the_pick_list_value(plugin, monkeypatch):
     monkeypatch.setattr(plugin.Plugin, "_validate", fake_validate)
     monkeypatch.setattr(plugin, "ensure_collector", lambda *_a, **_k: None)
     monkeypatch.setattr(plugin, "sync_schedule", lambda *_a, **_k: None)
-    monkeypatch.setattr(plugin, "_report_usage", lambda *_a, **_k: None)
     plugin.Plugin.__new__(plugin.Plugin).run(
         "validate_settings", context={"settings": {"exclude_group_list": ["Movies"]}})
     assert seen["exclude_groups"] == "Movies"

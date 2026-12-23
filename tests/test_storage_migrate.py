@@ -71,24 +71,6 @@ def test_a_new_file_is_never_overwritten(env):
         assert fh.read() == b'{"new": true}'
 
 
-def test_the_usage_reporter_folder_is_copied_under_the_dustarr_subfolder(env):
-    data_paths, legacy, new, layout, items = env
-    old_folder = os.path.join(legacy["USAGE_DATA_DIR"], "dustarr")
-    os.makedirs(old_folder)
-    with open(os.path.join(old_folder, "install_id"), "w", encoding="utf-8") as fh:
-        fh.write("0123456789abcdef0123456789abcdef")
-    with open(os.path.join(old_folder, "sent"), "w", encoding="utf-8") as fh:
-        fh.write("")
-
-    result = data_paths.migrate(layout, items, Log())
-
-    new_folder = os.path.join(new["USAGE_DATA_DIR"], "dustarr")
-    with open(os.path.join(new_folder, "install_id"), encoding="utf-8") as fh:
-        assert fh.read() == "0123456789abcdef0123456789abcdef"
-    assert os.path.exists(os.path.join(new_folder, "sent"))
-    assert result.install_id_blocked is False
-
-
 def test_the_old_report_fallback_folder_is_not_carried_over(env):
     data_paths, legacy, new, layout, items = env
     old_reports = os.path.join(legacy["REPORT_FALLBACK_DIR"])
