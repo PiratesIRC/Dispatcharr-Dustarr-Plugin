@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.26.3651905 (2026-12-31)
+
+### Removed
+
+- **The usage reporting is gone.** Earlier versions sent a work total and a random install id to a server run by the plugin author, and this was on by default. This version contains no code that sends them, and the setting is removed from the form. There is nothing to turn off.
+- The server has refused all usage reports since December 23, 2026, and the totals and install ids it had stored were deleted. An older version may still try to send a report until you update, but nothing is stored.
+- Files the old reporting kept on your own machine, in the `usage` folder inside the plugin's data folder, are left in place and are no longer used. Your channel history, settings and reports are not affected.
+- This release answers the Hub audit, [issue #722](https://github.com/Dispatcharr/Plugins/issues/722).
+
+### Development
+
+- The linter requirement is now ruff 0.17.6 or later (#10). This does not change the plugin.
+
 ## 1.26.3302105 (2026-11-26)
 
 ### Fixed

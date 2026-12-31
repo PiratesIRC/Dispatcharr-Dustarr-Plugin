@@ -38,12 +38,12 @@ except ImportError:                     # standalone (non-package) import path
 
 _LOGGER = logging.getLogger(__name__)
 
-PLUGIN_VERSION = "1.26.3302105"
+PLUGIN_VERSION = "1.26.3651905"
 PLUGIN_DB_KEY = "dustarr"
 
 # Private state. Each literal is the legacy /data path; data_paths.bind moves the state
-# constants into Dispatcharr's plugin data directory once per import, before the usage reporter
-# below is built. Legacy mode (Dispatcharr 0.33, tests) leaves every literal as written.
+# constants into Dispatcharr's plugin data directory once per import.
+# Legacy mode (Dispatcharr 0.33, tests) leaves every literal as written.
 DATA_DIR = "/data/dustarr"           # plugin state; rebound to the data directory
 USAGE_FILE_PATH = "/data/dustarr/usage.json"
 SCHEDULED_RUN_PATH = "/data/dustarr/scheduled_run.json"
